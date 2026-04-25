@@ -1,0 +1,447 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 400;
+  font-variation-settings: "wdth" 100;
+  background: #000;
+  color: #000000;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+#game-container {
+  width: 100%;
+  height: 100vh;
+}
+
+/* tutte le schermate sono sovrapposte, una per volta visibile */
+#loadscreen,
+#titlescreen,
+#intro-screen,
+#scene-container,
+#ending-screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+
+/* ========================
+   LOADING SCREEN
+======================== */
+#loadscreen {
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+#load-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.load-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #fbd97e;
+  opacity: 0.3;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.load-dot:nth-child(2) { animation-delay: 0.2s; }
+.load-dot:nth-child(3) { animation-delay: 0.4s; }
+
+.load-btn {
+  margin-top: 0.5rem;
+  opacity: 0;
+  animation: fadeIn 0.6s ease 0.8s forwards;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.4); }
+}
+
+/* ========================
+   TITOLO
+======================== */
+#titlescreen {
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+#title-wrapper {
+  position: relative;
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+}
+
+#title-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#title-bottom {
+  position: absolute;
+  bottom: 20%;
+  left: 0; right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 2rem;
+}
+
+
+
+/* ========================
+   INTRO / STORIA
+======================== */
+#intro-screen {
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+#intro-wrapper {
+  position: relative;
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+}
+
+#intro-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#intro-dialog {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(0, 0, 0, 0.97);
+  opacity: 90%;
+  border-top: 2px solid #e0a502;
+  padding: 1.3rem 1.6rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  animation: slideUp 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ========================
+   SCENA DI GIOCO
+======================== */
+#scene-container {
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+#scene-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#scene-bg {
+  position: relative;
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Sfondo: invisibile finché non caricato */
+#bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* bg-image non ha più bisogno di visibility — scene-bg gestisce la visibilità */
+
+/* ========================
+   LAYER SCENE
+   — tutti nascosti via CSS puro (visibility),
+     nessuna classe "hidden" coinvolta
+======================== */
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.scene-layer.active {
+  visibility: visible;
+  pointer-events: all;
+}
+
+/* ========================
+   ASSET
+======================== */
+.asset {
+  position: absolute;
+  height: auto;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  transform-origin: center bottom;
+}
+.asset:hover  { transform: scale(1.005); }
+.asset:active { transform: scale(1); }
+
+/* stato "on" nascosto: usa visibility per non disturbare il layout */
+.asset.off {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* asset già cliccato: non più interattivo */
+.asset.spent {
+  cursor: default;
+  pointer-events: none;
+}
+.asset.spent:hover { transform: none; }
+
+/* ========================
+   DIALOG BOX
+======================== */
+#dialog-box {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  opacity: 90%;
+  background: rgba(0, 0, 0, 0.97);
+  border-top: 2px solid #e0a502;
+  padding: 1.3rem 1.6rem 1.1rem;
+  display: none;
+  flex-direction: column;
+  gap: 0.7rem;
+  z-index: 100;
+  animation: slideUp 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Testo: altezza bloccata via JS prima del typewriter.
+   Il bottone è SEMPRE nel DOM (non viene aggiunto/rimosso),
+   quindi non causa resize: viene solo reso visibile/invisibile
+   con visibility, che non influenza il layout. */
+.dialog-text {
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: #f0e8ff;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* cursore typewriter — lampeggio lento e fluido */
+.dialog-text.typing::after {
+  content: '▌';
+  animation: blink 1s ease-in-out infinite;
+  color: #e0a502;
+  margin-left: 1px;
+}
+
+.speaker {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #e0a502;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Bottone dialogo:
+   — sempre nel DOM (non togliamo display)
+   — usiamo visibility + height:0 per nasconderlo senza resize */
+.dialog-btn {
+  align-self: flex-end;
+  background: #e0a502;
+  color: #000000;
+  border: none;
+  padding: 0.45rem 1.2rem;
+  border-radius: 20px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-family: 'Fredoka', sans-serif;
+  font-variation-settings: "wdth" 100;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  visibility: hidden;
+}
+.dialog-btn.visible {
+  visibility: visible;
+  animation: fadeIn 0.25s ease;
+}
+.dialog-btn:hover  { background: #ffe680; transform: scale(1.03); }
+.dialog-btn:active { transform: scale(0.97); }
+
+#intro-btn {
+  align-self: flex-end;
+  background: #e0a502;
+  color: #000000;
+  border: none;
+  padding: 0.45rem 1.2rem;
+  border-radius: 20px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-family: 'Fredoka', sans-serif;
+  font-variation-settings: "wdth" 100;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  visibility: hidden;
+}
+#intro-btn.visible { visibility: visible; animation: fadeIn 0.25s ease; }
+#intro-btn:hover   { background: #ffe680; transform: scale(1.03); }
+
+/* ========================
+   BANNER TROVATO
+======================== */
+#found-banner {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #e0a502;
+  color: #000000;
+  font-size: 1.4rem;
+  font-weight: bold;
+  padding: 0.9rem 1.8rem;
+  border-radius: 16px;
+  text-align: center;
+  z-index: 200;
+  display: none;
+  box-shadow: 0 0 40px rgba(247,201,72,0.6);
+}
+
+/* ========================
+   ENDING
+======================== */
+#ending-screen {
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+#ending-wrapper {
+  position: relative;
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+#ending-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#ending-dialog {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.97);
+  opacity: 90%;
+  border-top: 2px solid #e0a502;
+  padding: 1.3rem 1.6rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  animation: slideUp 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+#restart-btn {
+  position: relative;
+  z-index: 10;
+  display: none;
+  margin-bottom: 8%;
+  animation: fadeIn 0.4s ease;
+}
+
+/* ========================
+   BOTTONE GENERICO
+======================== */
+.btn-primary {
+  background: #000000;
+  color: #e0a502;
+  border: none;
+  padding: 0.8rem 2.5rem;
+  border-radius: 30px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Fredoka', sans-serif;
+  font-variation-settings: "wdth" 100;
+  transition: transform 0.15s, opacity 0.2s;
+  letter-spacing: 1px;
+}
+.btn-primary:hover  { opacity: 0.85; transform: scale(1.04); }
+.btn-primary:active { transform: scale(0.97); }
+
+/* ========================
+   ANIMAZIONI
+======================== */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50%       { transform: translateY(-12px) rotate(10deg); }
+}
+@keyframes slam {
+  0%   { transform: translate(-50%,-50%) scale(0.5); opacity: 0; }
+  70%  { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(1);   opacity: 1; }
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 0.9; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.1; }
+}
+
+/* ========================
+   OVERLAY DISSOLVENZA
+   position:absolute — rimane dentro il quadrato di gioco
+======================== */
+#dissolve-overlay {
+  position: absolute;
+  inset: 0;
+  background: #fbd97e;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ========================
+   FADE TRANSITION (vecchio, mantenuto per compatibilità)
+======================== */
+
+#fade-overlay {
+  position: fixed;
+  inset: 0;
+  background: #FBD97E;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  z-index: 9999;
+}
+
+#fade-overlay.active {
+  opacity: 1;
+}

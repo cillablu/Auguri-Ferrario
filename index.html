@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al Ferrario non piace festeggiare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wdth,wght@100,300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="fade-overlay"></div>
+<div id="game-container">
+
+  <!-- LOADING SCREEN — click sblocca audio nei browser -->
+  <div id="loadscreen">
+    <div id="load-wrapper">
+      <div class="load-dot"></div>
+      <div class="load-dot"></div>
+      <div class="load-dot"></div>
+      <button class="btn-primary load-btn" onclick="enterGame()">Tocca per iniziare</button>
+    </div>
+  </div>
+
+  <!-- TITOLO -->
+  <div id="titlescreen">
+    <div id="title-wrapper">
+      <img id="title-image" src="assets/Title.png" alt="Titolo">
+      <div id="title-bottom">
+        <button class="btn-primary" onclick="startIntro()">GIOCA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO / STORIA -->
+  <div id="intro-screen">
+    <div id="intro-wrapper">
+      <img id="intro-image" src="" alt="Storia">
+      <div id="intro-dialog">
+        <span class="speaker" id="intro-speaker">Cilla</span>
+        <span class="dialog-text" id="intro-text"></span>
+        <button class="dialog-btn" id="intro-btn" onclick="nextIntroSlide()">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENA DI GIOCO -->
+  <div id="scene-container">
+    <div id="scene-wrapper">
+      <div id="scene-bg">
+
+        <img id="bg-image" src="" alt="Sfondo">
+
+        <!-- SCENA 1 — visibile di default, le altre no (via CSS, non via classe hidden) -->
+        <div class="scene-layer" id="scene-1">
+          <img class="asset" id="finestra-off" src="assets/Finestra_off.png"
+               style="left:31%; top:4.2%; width:35.7%;"
+               onclick="clickAsset('finestra')">
+          <img class="asset off" id="finestra-on" src="assets/Finestra_on.png"
+               style="left:31%; top:3.8%; width:35.7%;">
+
+          <img class="asset" id="lampada-off" src="assets/Lampada_off.png"
+               style="left:16%; top:33%; width:12.3%;"
+               onclick="clickAsset('lampada')">
+          <img class="asset off" id="lampada-on" src="assets/Lampada_on.png"
+               style="left:14.8%; top:30%; width:15.6%;">
+
+          <img class="asset" id="cuscino-off" src="assets/Cuscino_off.png"
+               style="left:68%; top:39%; width:30.6%;"
+               onclick="clickAsset('cuscino')">
+          <img class="asset off" id="cuscino-on" src="assets/Cuscino_on.png"
+               style="left:68%; top:33.5%; width:26.9%;">
+
+          <img class="asset" id="scatola-off" src="assets/Scatola_off.png"
+               style="left:21%; top:63%; width:13.2%;"
+               onclick="clickAsset('scatola')">
+          <img class="asset off" id="scatola-on" src="assets/Scatola_on.png"
+               style="left:16.4%; top:59%; width:17.9%;">
+        </div>
+
+        <!-- SCENA 2 -->
+        <div class="scene-layer" id="scene-2">
+          <img class="asset" id="macchina-off" src="assets/Macchina_off.png"
+               style="left:3%; top:28%; width:36.2%;"
+               onclick="clickAsset('macchina')">
+          <img class="asset off" id="macchina-on" src="assets/Macchina_on.png"
+               style="left:3%; top:27.5%; width:41.9%;">
+
+          <img class="asset" id="pilato-off" src="assets/Pilato_off.png"
+               style="left:62%; top:12%; width:25.6%;"
+               onclick="clickAsset('pilato')">
+          <img class="asset off" id="pilato-on" src="assets/Pilato_on.png"
+               style="left:50.8%; top:5.5%; width:36.8%;">
+        </div>
+
+        <!-- SCENA 3 -->
+        <div class="scene-layer" id="scene-3">
+          <img class="asset" id="tfp-off" src="assets/TFP_off.png"
+               style="left:15%; top:10%; width:67.9%;"
+               onclick="clickAsset('tfp')">
+          <img class="asset off" id="tfp-on" src="assets/TFP_on.png"
+               style="left:5%; top:10%; width:91.4%;">
+        </div>
+
+        <!-- Box dialogo -->
+        <div id="dialog-box">
+          <span class="speaker" id="dialog-speaker">Cilla</span>
+          <span class="dialog-text" id="dialog-text"></span>
+          <button class="dialog-btn" id="next-scene-btn" onclick="goNextScene()">Continua a cercare ▶</button>
+        </div>
+
+        <div id="found-banner"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FINALE -->
+  <div id="ending-screen">
+    <div id="ending-wrapper">
+      <img id="ending-image" src="assets/Finale.png" alt="Finale">
+      <div id="ending-dialog">
+        <span class="speaker">Cilla</span>
+        <span class="dialog-text" id="ending-text"></span>
+      </div>
+      <button class="btn-primary" id="restart-btn" onclick="restartGame()">RICOMINCIA</button>
+    </div>
+  </div>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>
